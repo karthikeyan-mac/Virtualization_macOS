@@ -28,6 +28,12 @@ variable "ipsw_url" {
   description = "URL to the macOS IPSW file"
 }
 
+variable "base_vm" {
+  type        = string
+  default     = ""
+  description = "Name of an existing, never-booted macOS Tart VM to clone instead of installing macOS from ipsw_url (build.sh creates one once, so retries skip the OS install). Empty = install from ipsw_url."
+}
+
 variable "account_userName" {
   type        = string
   default     = "admin"
@@ -85,7 +91,10 @@ variable "enable_clipboard_sharing" {
 # -------------------------
 
 source "tart-cli" "tart" {
-  from_ipsw    = var.ipsw_url
+  # Either install macOS from the IPSW (slow), or clone a pristine base VM made once by build.sh
+  # (fast; lets you retry the Setup Assistant automation + provisioning without reinstalling macOS).
+  from_ipsw    = var.base_vm == "" ? var.ipsw_url : null
+  vm_base_name = var.base_vm == "" ? null : var.base_vm
   vm_name      = var.vm_name
   cpu_count    = 4
   memory_gb    = 8
@@ -99,10 +108,23 @@ source "tart-cli" "tart" {
   # Automates macOS Setup Assistant
   boot_command = [
     "<wait60s><spacebar>",
-    # Language selection: workaround by switching to Italiano first, then English
-    "<wait30s>italiano<esc>english<wait2s><enter>",
+    # Language selection.
+    # The order of the language list follows the HOST Mac's region (e.g. on an India host it starts
+    # "English (India)", "English (UK)", "English", ...), so type-ahead "english" can select the wrong
+    # variant and the whole Setup Assistant flow then diverges (different locale/keyboard/panes).
+    # Click the exact "English" row instead. <click '...'> is a case-insensitive regex via OCR, so
+    # ^English$ matches only the plain "English" row.
+    "<wait30s><click '^English$'><wait2s><enter>",
     # Select Country/Region
-    "<wait30s><click 'Select Your Country or Region'><wait5s>united states<leftShiftOn><tab><leftShiftOff><spacebar>",
+    # The pane ignores ALL keyboard input until the window is activated by a mouse click (list shows
+    # no focus ring, Continue stays greyed), and everything typed before that is silently lost, so
+    # every later step runs against the wrong screen. Click once before typing.
+    # Do not click the heading ('Select Your Country or Region'): OCR does not reliably read it, and
+    # <click>/<wait 'text'> have no timeout, so the build would hang here forever. Instead:
+    #  1. wait for the Continue button text (OCR reads it; seen on the pane's first frame), settle 5s;
+    #  2. click the first list row. The regex matches any text line except Continue and the menu-bar
+    #     input indicator, so it works whichever row the host region preselects (India, United States...).
+    "<wait30s><wait '^Continue$'><wait5s><click '^(?!Continue|ABC)[A-Z].{3,}$'><wait2s>united states<wait2s><leftShiftOn><tab><leftShiftOff><spacebar>",
     # Transfer Your Data → Skip
     "<wait10s><tab><tab><tab><spacebar><tab><tab><wait4s><spacebar>",
     # Written and Spoken Languages → Continue
@@ -184,6 +206,11 @@ source "tart-cli" "tart" {
     "<wait10s><leftAltOn>q<leftAltOff>",
   ]
   
+  # Run the VM headless (tart --no-graphics): no VM window opens on the desktop, so it cannot be
+  # clicked into, typed into or closed by accident while Packer drives Setup Assistant over VNC
+  # (Packer's VNC typing and OCR do not need the window). You can use other apps normally.
+  headless = true
+
   run_extra_args = [
       "--no-audio"
     ]
