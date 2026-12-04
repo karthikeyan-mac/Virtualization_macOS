@@ -63,12 +63,14 @@ It must print `OK`. If it prints `FAIL`, update macOS (see above) before continu
 
 ```bash
 packer init manageengine_macos26.6.2_tahoe-tart.pkr.hcl
-packer build manageengine_macos26.6.2_tahoe-tart.pkr.hcl
+caffeinate -i packer build manageengine_macos26.6.2_tahoe-tart.pkr.hcl
 ```
 
 The build downloads the IPSW, installs macOS and sets up the account, which takes **30–60 minutes**.
 
-**Don't touch the keyboard or mouse, or close the VM window, while it runs.** On Tahoe the build types into Setup Assistant for you. Interacting with the VM will break it.
+**You can keep using your Mac while it runs. Just leave the VM window alone:** don't click or type in it, and don't close it. On Tahoe the build types into Setup Assistant for you, so interacting with the VM will break it.
+
+**Keep your Mac awake.** `caffeinate` is built into macOS. `caffeinate -i` runs the build and stops your Mac going to sleep when idle until the build finishes, then normal sleep settings apply again. The screen can still turn off. It does not stop sleep when you close the lid, so leave the lid open and keep the charger connected.
 
 ### 5. Start the VM
 
