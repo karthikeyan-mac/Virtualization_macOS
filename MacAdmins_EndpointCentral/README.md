@@ -62,13 +62,31 @@ It must print `OK`. If it prints `FAIL`, update macOS (see above) before continu
 ### 4. Build the VM
 
 ```bash
-packer init manageengine_macos26.6.2_tahoe-tart.pkr.hcl
-packer build manageengine_macos26.6.2_tahoe-tart.pkr.hcl
+./build.sh
 ```
 
-The build downloads the IPSW, installs macOS and sets up the account, which takes **30–60 minutes**.
+`build.sh` runs the host check and `packer init`, then builds in two stages under `caffeinate`, which keeps your Mac awake for the whole build:
 
-**Don't touch the keyboard or mouse, or close the VM window, while it runs.** On Tahoe the build types into Setup Assistant for you. Interacting with the VM will break it.
+1. **Base VM (once):** downloads the IPSW and installs macOS into a pristine base VM named `tahoe-base-266`. This is the slow part and is skipped on later runs.
+2. **Workshop VM (repeatable):** Packer clones the base, types through Setup Assistant, creates the account and applies the settings, producing `tahoe-workshop-266`.
+
+The whole thing takes **30–60 minutes** the first time. **If stage 2 fails, delete the half-built VM (`tart delete tahoe-workshop-266`) and run `./build.sh` again.** The base VM is untouched, so macOS is not downloaded or installed again.
+
+| Command | What it does |
+|---|---|
+| `./build.sh` | Creates the base VM if it is missing, then builds the workshop VM from it |
+| `./build.sh base` | Only creates the base VM |
+| `./build.sh reinstall` | Deletes the base VM, reinstalls macOS from the IPSW, then builds |
+
+The base VM uses extra disk space (about 25 GB) until you delete it with `tart delete tahoe-base-266`. You can do that once your workshop VM works.
+
+(Without the script, the single-stage equivalent is `packer init manageengine_macos26.6.2_tahoe-tart.pkr.hcl && caffeinate -ims packer build manageengine_macos26.6.2_tahoe-tart.pkr.hcl`, which reinstalls macOS every time.)
+
+On Tahoe the build types into Setup Assistant for you. The VM runs headless (no VM window opens), so you **can keep using your Mac and other apps normally** while it runs. Just keep these in mind:
+
+- Keep the Mac **plugged in and the lid open**. If the Mac sleeps, the VM pauses and the automation breaks. A closed MacBook lid sleeps the Mac even under `caffeinate`.
+- Don't stop the build (Ctrl-C) or quit Terminal while it runs.
+- Don't start the VM yourself with `tart run` while the build is in progress.
 
 ### 5. Start the VM
 
@@ -108,7 +126,8 @@ For more options, see the [main README](../README.md).
 | Problem | Fix |
 |---|---|
 | `check-host.sh` prints FAIL | Your Mac's macOS is older than the VM. Update it. |
-| Build fails or hangs partway | Delete the half-built VM (`tart delete <vm-name>`) and run the build again. |
+| Build fails or hangs partway | Delete the half-built VM (`tart delete tahoe-workshop-266`) and run `./build.sh` again. The base VM is reused, so macOS is not reinstalled. |
+| Build sits at `Typing commands with key interval 100ms...` or Setup Assistant ends up on the wrong screen | Fixed in the current template. The Setup Assistant language list is ordered by your Mac's region (e.g. "English (India)" and "English (UK)" come first on some Macs), which used to select the wrong language and derail the typed steps. Pull the latest version of this folder, delete the half-built VM and rebuild. |
 | Out of disk space | Free up 60 GB or more, then retry. Delete failed VMs with `tart delete`. |
 
 Need help? Ask in the Mac Admins India community channel before the event.
