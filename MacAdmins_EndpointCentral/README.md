@@ -31,7 +31,7 @@ The script `check-host.sh` does this check for you (see step 3).
 
 - **Apple Silicon Mac** (M1 or later). Intel Macs are not supported.
 - Host macOS version as in the tables above.
-- **At least 16 GB RAM** (the VM uses 8 GB) and **60 GB or more free disk space**. The IPSW download is about 17 GB, and the VM disk is thin-provisioned (it grows as used, up to 100 GB).
+- **At least 16 GB RAM** (the VM uses 8 GB) and **60 GB or more free disk space**. The IPSW download is about 20 GB, and the VM disk is thin-provisioned (it grows as used, up to 100 GB).
 - [Homebrew](https://brew.sh)
 - Good internet. Run the build **at home**, not on venue Wi-Fi.
 
@@ -40,7 +40,7 @@ The script `check-host.sh` does this check for you (see step 3).
 ### 1. Install the tools
 
 ```bash
-brew install cirruslabs/cli/tart hashicorp/tap/packer
+brew install openai/tools/tart hashicorp/tap/packer
 tart --version
 ```
 
@@ -97,9 +97,12 @@ tart clone tahoe-workshop-266 prod-test-vm
 # Give the clone a random serial number and MAC address, and fit the display to the window
 tart set prod-test-vm --display-refit --random-serial --random-mac
 
-# Run it, sharing your home folder (appears in the VM at /Volumes/My Shared Files/SharedFolder)
-tart run prod-test-vm --dir=SharedFolder:~
+# Run it, sharing one folder read-only (appears in the VM at /Volumes/My Shared Files/SharedFolder)
+mkdir -p ~/VMShare
+tart run prod-test-vm --dir=SharedFolder:~/VMShare:ro
 ```
+
+Put only the files the VM needs in `~/VMShare`. Don't share your home folder: the VM uses a weak password and will be enrolled in an MDM.
 
 For more options, see the [main README](../README.md).
 

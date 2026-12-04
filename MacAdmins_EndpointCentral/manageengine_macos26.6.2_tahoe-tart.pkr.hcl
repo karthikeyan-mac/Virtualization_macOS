@@ -102,7 +102,7 @@ source "tart-cli" "tart" {
     # Language selection: workaround by switching to Italiano first, then English
     "<wait30s>italiano<esc>english<wait2s><enter>",
     # Select Country/Region
-    "<wait30s><click 'Select Your Country or Region'><wait5s>united states<leftShiftOn><tab><leftShiftOff><spacebar>",
+    "<wait60s><click 'Select Your Country or Region'><wait5s>united states<leftShiftOn><tab><leftShiftOff><spacebar>",
     # Transfer Your Data → Skip
     "<wait10s><tab><tab><tab><spacebar><tab><tab><wait4s><spacebar>",
     # Written and Spoken Languages → Continue
