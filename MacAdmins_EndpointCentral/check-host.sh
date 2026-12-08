@@ -5,6 +5,7 @@
 set -u
 case "${1:-}" in
   26) REQUIRED="26.6.2"; NAME="Tahoe" ;;
+  27) echo "macOS 27 (Golden Gate) is not part of this workshop: it has MDM enrollment issues (fix expected in macOS 27.3 beta). Use the Tahoe VM instead: $0 26"; exit 2 ;;
   *) echo "Usage: $0 26"; exit 2 ;;
 esac
 HOST="$(sw_vers -productVersion)"
