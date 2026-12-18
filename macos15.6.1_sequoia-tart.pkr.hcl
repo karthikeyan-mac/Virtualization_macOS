@@ -1,7 +1,7 @@
 packer {
   required_plugins {
     tart = {
-      version = ">= 1.12.0"
+      version = ">= 1.16.0"
       source  = "github.com/cirruslabs/tart"
     }
   }
@@ -122,7 +122,7 @@ source "tart-cli" "tart" {
     # Language selection: workaround by switching to Italiano first, then English
     "<wait30s>italiano<esc>english<wait2s><enter>",
     # Select Country/Region
-    "<wait30s>united states<leftShiftOn><tab><leftShiftOff><wait4s><spacebar>",
+    "<wait30s><click 'Select Your Country or Region'><wait5s>united states<leftShiftOn><tab><leftShiftOff><wait4s><spacebar>",
     # Transfer Your Data → Skip
     "<wait10s><tab><tab><tab><spacebar><tab><tab><wait4s><spacebar>",
     # Written and Spoken Languages → Continue
@@ -180,6 +180,7 @@ source "tart-cli" "tart" {
     # Disable Gatekeeper via System Settings
     "<wait10s><leftAltOn><spacebar><leftAltOff>System Settings<enter>",
     "<wait10s><leftCtrlOn><f2><leftCtrlOff><right><right><right><down>Privacy & Security<enter>",
+    "<wait10s><leftShiftOn><tab><leftShiftOff><leftShiftOn><tab><leftShiftOff><leftShiftOn><tab><leftShiftOff><leftShiftOn><tab><leftShiftOff><leftShiftOn><tab><leftShiftOff><leftShiftOn><tab><leftShiftOff><leftShiftOn><tab><leftShiftOff>",
     "<wait10s><down><wait1s><down><wait1s><enter>",
     "<wait10s>${var.account_password}<enter>",
     "<wait10s><leftShiftOn><tab><leftShiftOff><wait1s><spacebar>",

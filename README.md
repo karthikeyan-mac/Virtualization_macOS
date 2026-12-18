@@ -33,6 +33,7 @@ It's inspired by [MotionBug's "The Cookbook: Baking up your perfect Jamf Pro Tes
 - **Screen lock disabled** — toggleable, keeps the session unlocked for unattended lab use.
 - **System sleep prevented** — the VM won't sleep mid-test.
 - **Clipboard sharing** — installs the Tart Guest Agent (from the `openai/tools` Homebrew tap, which the build trusts automatically) so copy/paste works between host and guest, toggleable.
+- **US English and UTC on Golden Gate** — sets the language, region, U.S. keyboard and time zone to match what the Sequoia/Tahoe templates pick in Setup Assistant.
 - **Unique Computer Name** — sets a random `VM-TART-XXXX` hostname on every build, avoiding name collisions across clones.
 - **Thin-provisioned disks** — Tahoe and Golden Gate use Tart's `asif` disk format for a smaller on-disk image footprint.
 - **Recovery partition kept** — so `softwareupdate` still works inside the finished VM.
@@ -44,9 +45,9 @@ It's inspired by [MotionBug's "The Cookbook: Baking up your perfect Jamf Pro Tes
 |---|---|---|---|
 | `macos15.6.1_sequoia-tart.pkr.hcl` | 15.6.1 (24G90) | `sequoia-jamfdev-1561` | Setup Assistant `boot_command` keystrokes |
 | `macos26.6.2_tahoe-tart.pkr.hcl` | 26.6.2 (25G83) | `tahoe-jamfdev-266` | Setup Assistant `boot_command` keystrokes |
-| `macos27.2_golden-gate-tart.pkr.hcl` | 27.2 (26B123) | `goldengate-jamfdev-272` | Tart's `--provisioning-opts` (no Setup Assistant); requires Tart CLI ≥ 2.33.0 and macOS 27+ on the host |
+| `macos27.3_golden-gate-tart.pkr.hcl` | 27.3 (26C62) | `goldengate-jamfdev-273` | Tart's `--provisioning-opts` (no Setup Assistant); requires Tart CLI ≥ 2.33.0 and macOS 27+ on the host |
 
-> **⚠️ Known issue: macOS 27 (Golden Gate) MDM enrollment.** macOS 27 currently has issues with MDM enrollment. This is reported to be fixed in **macOS 27.3 beta**. Until then, MDM enrollment on the Golden Gate VM may not work; use Sequoia or Tahoe if you need to enroll.
+> **⚠️ macOS 27 (Golden Gate) MDM enrollment.** macOS 27 releases before 27.3 have issues with MDM enrollment. This is reported to be fixed in **macOS 27.3**, but enrollment has not been verified with this template. Use Sequoia or Tahoe if it does not work.
 
 ## Prerequisites
 
@@ -106,7 +107,7 @@ packer init macos26.6.2_tahoe-tart.pkr.hcl
 packer validate macos26.6.2_tahoe-tart.pkr.hcl
 packer build macos26.6.2_tahoe-tart.pkr.hcl
 ```
-Replace with `macos15.6.1_sequoia-tart.pkr.hcl` or `macos27.2_golden-gate-tart.pkr.hcl` to build the Sequoia or Golden Gate image instead.
+Replace with `macos15.6.1_sequoia-tart.pkr.hcl` or `macos27.3_golden-gate-tart.pkr.hcl` to build the Sequoia or Golden Gate image instead.
 
 ### Override variable at runtime (build)
 ```bash
@@ -150,5 +151,6 @@ Older, known-working templates are kept in [`previous_versions/`](previous_versi
 
 | File | Target macOS | Default `vm_name` |
 |---|---|---|
+| `previous_versions/macos27.2_golden-gate-tart.pkr.hcl` | 27.2 (26B123) | `goldengate-jamfdev-272` |
 | `previous_versions/macos27.0_golden-gate-tart.pkr.hcl` | 27.0 (26A428) | `goldengate-jamfdev-270` |
 | `previous_versions/macos26.2_tahoe-tart.pkr.hcl` | 26.2 (25C56) | `tahoe-jamfdev-261` |
