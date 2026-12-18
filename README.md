@@ -47,7 +47,7 @@ It's inspired by [MotionBug's "The Cookbook: Baking up your perfect Jamf Pro Tes
 | `macos26.6.2_tahoe-tart.pkr.hcl` | 26.6.2 (25G83) | `tahoe-jamfdev-266` | Setup Assistant `boot_command` keystrokes |
 | `macos27.3_golden-gate-tart.pkr.hcl` | 27.3 (26C62) | `goldengate-jamfdev-273` | Tart's `--provisioning-opts` (no Setup Assistant); requires Tart CLI ≥ 2.33.0 and macOS 27+ on the host |
 
-> **⚠️ macOS 27 (Golden Gate) MDM enrollment.** macOS 27 releases before 27.3 have issues with MDM enrollment. This is reported to be fixed in **macOS 27.3**, but enrollment has not been verified with this template. Use Sequoia or Tahoe if it does not work.
+> **macOS 27 (Golden Gate) MDM enrollment.** The macOS 27.3 template works with MDM enrollment. Earlier macOS 27 releases had a problem in virtual machines, which Apple fixed in 27.3: "Resolved an issue where APNs did not work on virtual machines, including during enrollment in a device management service." ([What's new for enterprise in macOS Golden Gate](https://support.apple.com/en-us/148830))
 
 ## Prerequisites
 
